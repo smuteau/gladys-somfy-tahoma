@@ -10,6 +10,10 @@
 
 export const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
+// A new text written in French only, shown in every language until it is
+// translated (test images: the translations come with the pull request).
+const frOnly = (fr) => ({ en: fr, fr, de: fr, es: fr });
+
 const MESSAGES = {
   // --- Feature names -----------------------------------------------------------
   feature_state: {
@@ -56,6 +60,8 @@ const MESSAGES = {
   feature_co2: { en: 'CO2', fr: 'CO2', de: 'CO2', es: 'CO2' },
   feature_power: { en: 'Power', fr: 'Puissance', de: 'Leistung', es: 'Potencia' },
   feature_energy: { en: 'Energy', fr: 'Énergie', de: 'Energie', es: 'Energía' },
+  // French only until the texts are translated (the PR adds en, de, es).
+  feature_signal: frOnly('Signal radio'),
 
   // --- Channels and their failures ------------------------------------------------
   channel_local: { en: 'local API', fr: 'API locale', de: 'lokale API', es: 'API local' },
