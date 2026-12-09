@@ -257,6 +257,80 @@
       }
     },
     {
+      "key": "local_refresh",
+      "type": "select",
+      "required": false,
+      "default": "off",
+      "label": {
+        "en": "Interroger les appareils en local",
+        "fr": "Interroger les appareils en local",
+        "de": "Interroger les appareils en local",
+        "es": "Interroger les appareils en local"
+      },
+      "description": {
+        "en": "La box ne relit plus d’elle-même l’état des moteurs io-homecontrol : volets, lumières et prises peuvent rester faux, dans Gladys comme dans l’application TaHoma. À cet intervalle, Gladys demande à la box de les interroger par radio, sur le réseau local seulement, pour les appareils ajoutés à Gladys (pas les capteurs).",
+        "fr": "La box ne relit plus d’elle-même l’état des moteurs io-homecontrol : volets, lumières et prises peuvent rester faux, dans Gladys comme dans l’application TaHoma. À cet intervalle, Gladys demande à la box de les interroger par radio, sur le réseau local seulement, pour les appareils ajoutés à Gladys (pas les capteurs).",
+        "de": "La box ne relit plus d’elle-même l’état des moteurs io-homecontrol : volets, lumières et prises peuvent rester faux, dans Gladys comme dans l’application TaHoma. À cet intervalle, Gladys demande à la box de les interroger par radio, sur le réseau local seulement, pour les appareils ajoutés à Gladys (pas les capteurs).",
+        "es": "La box ne relit plus d’elle-même l’état des moteurs io-homecontrol : volets, lumières et prises peuvent rester faux, dans Gladys comme dans l’application TaHoma. À cet intervalle, Gladys demande à la box de les interroger par radio, sur le réseau local seulement, pour les appareils ajoutés à Gladys (pas les capteurs)."
+      },
+      "options": [
+        {
+          "value": "off",
+          "label": {
+            "en": "Désactivée",
+            "fr": "Désactivée",
+            "de": "Désactivée",
+            "es": "Désactivée"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "Toutes les 5 minutes",
+            "fr": "Toutes les 5 minutes",
+            "de": "Toutes les 5 minutes",
+            "es": "Toutes les 5 minutes"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "Toutes les 10 minutes",
+            "fr": "Toutes les 10 minutes",
+            "de": "Toutes les 10 minutes",
+            "es": "Toutes les 10 minutes"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "Toutes les 15 minutes",
+            "fr": "Toutes les 15 minutes",
+            "de": "Toutes les 15 minutes",
+            "es": "Toutes les 15 minutes"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "Toutes les 30 minutes",
+            "fr": "Toutes les 30 minutes",
+            "de": "Toutes les 30 minutes",
+            "es": "Toutes les 30 minutes"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "Toutes les heures",
+            "fr": "Toutes les heures",
+            "de": "Toutes les heures",
+            "es": "Toutes les heures"
+          }
+        }
+      ]
+    },
+    {
       "key": "language",
       "type": "select",
       "required": false,
