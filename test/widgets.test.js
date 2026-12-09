@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 
+import { normalizeDevice, signalOf } from '../src/overkiz/model.js';
 import {
   buildCoverWidget,
   buildOverviewWidget,
@@ -149,4 +150,44 @@ test('cover: the battery when the cover has one, red when low, kept when it does
   assert.deepEqual(validateWidgetContent(empty), []);
   assert.equal(battery(empty).value, '5 %');
   assert.equal(battery(empty).color, 'danger');
+});
+
+test('cover: the radio signal, green, orange or red at the steps of the box', () => {
+  const rssi = (value) =>
+    signalOf(
+      normalizeDevice({
+        deviceURL: 'io://1234-5678-9012/93',
+        states: [{ name: 'core:RSSILevelState', type: 2, value }],
+      }),
+    );
+  // Box steps: good above -60 dBm (80), normal above -80 (40), low above -95 (10).
+  assert.deepEqual(rssi(100), { percent: 100, level: 'good' });
+  assert.deepEqual(rssi(81), { percent: 81, level: 'good' });
+  assert.deepEqual(rssi(80), { percent: 80, level: 'normal' });
+  assert.deepEqual(rssi(41), { percent: 41, level: 'normal' });
+  assert.deepEqual(rssi(40), { percent: 40, level: 'low' });
+  assert.deepEqual(rssi(11), { percent: 11, level: 'low' });
+  assert.deepEqual(rssi(10), { percent: 10, level: 'verylow' });
+  assert.equal(rssi(null), null);
+  assert.equal(signalOf(normalizeDevice({ deviceURL: 'rts://1234-5678-9012/1' })), null);
+
+  const row = (signal, extra = {}) => {
+    const content = buildCoverWidget(cover('Salon', 1, { signal, ...extra }));
+    assert.deepEqual(validateWidgetContent(content), []);
+    const items = content.components.find((item) => item.type === 'status').items;
+    const last = items.at(-1);
+    return [last.label.fr, last.value.fr, last.color];
+  };
+  assert.deepEqual(row(rssi(92)), ['Signal radio', 'Fort (92 %)', 'success']);
+  assert.deepEqual(row(rssi(74)), ['Signal radio', 'Moyen (74 %)', 'warning']);
+  assert.deepEqual(row(rssi(30)), ['Signal radio', 'Faible (30 %)', 'danger']);
+  assert.deepEqual(row(rssi(6)), ['Signal radio', 'Faible (6 %)', 'danger']);
+  // Kept when the cover does not answer: a weak signal is a likely reason.
+  assert.deepEqual(row(rssi(30), { reachable: false }), [
+    'Signal radio',
+    'Faible (30 %)',
+    'danger',
+  ]);
+  // No signal reported (RTS): no row.
+  assert.deepEqual(row(null), ['État', 'Ouvert', 'success']);
 });

@@ -586,7 +586,10 @@ test('discovery update: the transport badge comes back, the battery shows in the
         .find((item) => item.type === 'status')
         .items.map((item) => [item.label.fr, item.value, item.color]);
     const solar = widget(await fake.widgetGet('cover', { settings: { device: device(VELUX) } }));
-    assert.deepEqual(status(solar).at(-1), ['Batterie', '50 %', 'success']);
+    assert.deepEqual(status(solar).at(-2), ['Batterie', '50 %', 'success']);
+    // The radio signal comes last, coloured by the steps of the box.
+    const [label, value, color] = status(solar).at(-1);
+    assert.deepEqual([label, value.fr, color], ['Signal radio', 'Fort (82 %)', 'success']);
     const wired = widget(
       await fake.widgetGet('cover', { settings: { device: device(WIRED_VELUX) } }),
     );

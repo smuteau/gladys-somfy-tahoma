@@ -43,7 +43,6 @@ export const STATES = {
   POWER: 'core:ElectricPowerConsumptionState',
   ENERGY: 'core:ElectricEnergyConsumptionState',
   RSSI: 'core:RSSILevelState',
-  RSSI_DISCRETE: 'core:DiscreteRSSILevelState',
 };
 
 // Positions the motors report when they do not know (HA overkiz, cover.py).
@@ -174,6 +173,33 @@ export function applyStates(device, deviceStates = []) {
     device.declared.add(state.name);
   }
   return changed;
+}
+
+// The steps of the box itself (firmware, computeDiscreteRSSILevel, the
+// `core:DiscreteRSSILevelState` word): good above -60 dBm, normal above -80,
+// low above -95, else verylow. `core:RSSILevelState` being 2 x (dBm + 100),
+// that is above 80, 40 and 10 on the gauge: computed from it, the word always
+// matches the number shown next to it.
+const SIGNAL_STEPS = [
+  [80, 'good'],
+  [40, 'normal'],
+  [10, 'low'],
+];
+
+/**
+ * @description The radio signal of an io device, as the box gauges it.
+ * @param {object} device - Normalized device.
+ * @returns {{ percent: number, level: 'good'|'normal'|'low'|'verylow' }|null}
+ *   The signal, null when the device reports none.
+ */
+export function signalOf(device) {
+  const raw = device.states.get(STATES.RSSI);
+  if (!Number.isFinite(raw)) {
+    return null;
+  }
+  const percent = Math.min(100, Math.max(0, Math.round(raw)));
+  const level = SIGNAL_STEPS.find(([above]) => percent > above)?.[1] ?? 'verylow';
+  return { percent, level };
 }
 
 /** The device knows the state (in its definition or its values). */

@@ -35,6 +35,7 @@ import {
   isMoving,
   opennessOf,
   platformIdOf,
+  signalOf,
   STATES,
 } from './overkiz/model.js';
 import { failuresOf, SCENE_ACTIONS, SCENE_TRIGGERS } from './scenes.js';
@@ -766,6 +767,7 @@ export function createApp(
       extra: extraButton(cover, settings?.button),
       battery: values.battery ?? null,
       batteryLow: values.battery_low === 1 || (values.battery ?? 100) <= 15,
+      signal: signalOf(device),
       features: {
         state: ids.feature(FEATURE_KEYS.STATE),
         position: cover.position ? ids.feature(FEATURE_KEYS.POSITION) : null,
