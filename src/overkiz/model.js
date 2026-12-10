@@ -175,21 +175,18 @@ export function applyStates(device, deviceStates = []) {
   return changed;
 }
 
-// The steps of the box itself (firmware, computeDiscreteRSSILevel, the
-// `core:DiscreteRSSILevelState` word): good above -60 dBm, normal above -80,
-// low above -95, else verylow. `core:RSSILevelState` being 2 x (dBm + 100),
-// that is above 80, 40 and 10 on the gauge: computed from it, the word always
-// matches the number shown next to it.
+// Strong from 60 %, medium from 30 %, weak below: `core:RSSILevelState`
+// being 2 x (dBm + 100), that is -70 and -85 dBm. Computed from the gauge,
+// the strength always matches the number shown next to it.
 const SIGNAL_STEPS = [
-  [80, 'good'],
-  [40, 'normal'],
-  [10, 'low'],
+  [60, 'strong'],
+  [30, 'medium'],
 ];
 
 /**
  * @description The radio signal of an io device, as the box gauges it.
  * @param {object} device - Normalized device.
- * @returns {{ percent: number, level: 'good'|'normal'|'low'|'verylow' }|null}
+ * @returns {{ percent: number, level: 'strong'|'medium'|'weak' }|null}
  *   The signal, null when the device reports none.
  */
 export function signalOf(device) {
@@ -198,7 +195,7 @@ export function signalOf(device) {
     return null;
   }
   const percent = Math.min(100, Math.max(0, Math.round(raw)));
-  const level = SIGNAL_STEPS.find(([above]) => percent > above)?.[1] ?? 'verylow';
+  const level = SIGNAL_STEPS.find(([from]) => percent >= from)?.[1] ?? 'weak';
   return { percent, level };
 }
 

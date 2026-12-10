@@ -183,43 +183,45 @@ export function createApp(
 
   // --- Radio signal in the logs ----------------------------------------------------------
 
-  // The words of the cover widget (Fort, Moyen, Faible) for the box levels.
-  const SIGNAL_WORDS = { good: 'strong', normal: 'medium', low: 'weak', verylow: 'weak' };
-  const signalWords = new Map();
+  const signals = new Map();
 
   /**
    * @description Say the radio signal in the logs: every io device at the
    * first reading, weakest first, then a device whenever it changes strength
-   * (not at every percent: the level moves a little at each radio exchange).
+   * (strong, medium, weak: the colours of the cover widget), not at every
+   * percent: the gauge moves a little at each radio exchange.
    * @param {Iterable<object>} devices - The devices just read.
    */
   const logSignals = (devices) => {
-    const first = signalWords.size === 0;
+    const first = signals.size === 0;
     const read = [];
     for (const device of devices) {
       const signal = signalOf(device);
       if (!signal) {
         continue;
       }
-      const word = SIGNAL_WORDS[signal.level];
-      const before = signalWords.get(device.url);
-      signalWords.set(device.url, word);
+      const before = signals.get(device.url);
       if (first) {
-        read.push({ name: nameOf(device), percent: signal.percent, word });
-      } else if (before !== word) {
-        const change = before ? `${before} -> ${word}` : word;
-        const line = `TaHoma: radio signal of ${nameOf(device)}: ${change} (${signal.percent} %)`;
-        if (word === 'weak') {
+        read.push({ name: nameOf(device), percent: signal.percent });
+      } else if (before?.level !== signal.level) {
+        const change = before ? `${before.percent}% -> ${signal.percent}%` : `${signal.percent}%`;
+        const line = `TaHoma: radio signal of ${nameOf(device)}: ${change}`;
+        if (signal.level === 'weak') {
           logger.warn(line);
         } else {
           logger.info(line);
         }
+      } else {
+        // Same strength: keep the percent last logged, the next change says
+        // where it came from.
+        continue;
       }
+      signals.set(device.url, signal);
     }
     if (read.length > 0) {
       read.sort((a, b) => a.percent - b.percent);
-      const list = read.map(({ name, percent, word }) => `${name} ${percent} % (${word})`);
-      logger.info(`TaHoma: radio signal of the io devices, weakest first: ${list.join(', ')}`);
+      const list = read.map(({ name, percent }) => `${name} ${percent}%`);
+      logger.info(`TaHoma: radio signal of the io devices: ${list.join(', ')}`);
     }
   };
 
