@@ -106,6 +106,9 @@ test/fixtures/               setup and scenarios from pyoverkiz fixtures, TLS te
   `local_refresh` setting asks for it (off by default), only on the local
   API, only for the covers, lights and plugs added to Gladys, 10 devices per
   execution, never a device moving or commanded less than 2 minutes ago.
+- **Configuration buttons**: a button that did not do its job throws an
+  `ActionFailure` with the multi-language message (Gladys shows it in red, in
+  the user's language); a returned message is shown in green, as a success.
 - **Secrets**: password and local token are `secret` fields; the cloud tokens
   stay in memory; nothing secret is ever logged.
 - **Scene events**: one per transition; `command_failed` never for an
