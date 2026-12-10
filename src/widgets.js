@@ -76,12 +76,11 @@ const same = (value) => ({ en: value, fr: value, de: value, es: value });
 
 const percent = (value) => `${Math.round(value)} %`;
 
-// The steps of the box (good, normal, low, verylow) as three colours.
+// The strengths of signalOf as three colours.
 const SIGNAL_ROWS = {
-  good: { text: 'widgetSignalStrong', color: 'success' },
-  normal: { text: 'widgetSignalMedium', color: 'warning' },
-  low: { text: 'widgetSignalWeak', color: 'danger' },
-  verylow: { text: 'widgetSignalWeak', color: 'danger' },
+  strong: { text: 'widgetSignalStrong', color: 'success' },
+  medium: { text: 'widgetSignalMedium', color: 'warning' },
+  weak: { text: 'widgetSignalWeak', color: 'danger' },
 };
 
 /**
