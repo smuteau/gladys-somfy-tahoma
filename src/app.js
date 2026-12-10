@@ -181,6 +181,48 @@ export function createApp(
     }
   };
 
+  // --- Radio signal in the logs ----------------------------------------------------------
+
+  // The words of the cover widget (Fort, Moyen, Faible) for the box levels.
+  const SIGNAL_WORDS = { good: 'strong', normal: 'medium', low: 'weak', verylow: 'weak' };
+  const signalWords = new Map();
+
+  /**
+   * @description Say the radio signal in the logs: every io device at the
+   * first reading, weakest first, then a device whenever it changes strength
+   * (not at every percent: the level moves a little at each radio exchange).
+   * @param {Iterable<object>} devices - The devices just read.
+   */
+  const logSignals = (devices) => {
+    const first = signalWords.size === 0;
+    const read = [];
+    for (const device of devices) {
+      const signal = signalOf(device);
+      if (!signal) {
+        continue;
+      }
+      const word = SIGNAL_WORDS[signal.level];
+      const before = signalWords.get(device.url);
+      signalWords.set(device.url, word);
+      if (first) {
+        read.push({ name: nameOf(device), percent: signal.percent, word });
+      } else if (before !== word) {
+        const change = before ? `${before} -> ${word}` : word;
+        const line = `TaHoma: radio signal of ${nameOf(device)}: ${change} (${signal.percent} %)`;
+        if (word === 'weak') {
+          logger.warn(line);
+        } else {
+          logger.info(line);
+        }
+      }
+    }
+    if (read.length > 0) {
+      read.sort((a, b) => a.percent - b.percent);
+      const list = read.map(({ name, percent, word }) => `${name} ${percent} % (${word})`);
+      logger.info(`TaHoma: radio signal of the io devices, weakest first: ${list.join(', ')}`);
+    }
+  };
+
   // --- Widgets, transports, status -------------------------------------------------------
 
   const refreshWidget = (key) => {
@@ -388,12 +430,14 @@ export function createApp(
         indexDevices();
         publishDiscovered();
         view.devices.forEach(pushDevice);
+        logSignals(view.devices.values());
         publishTransports();
         publishStatus();
         refreshWidgets([WIDGETS.COVER, WIDGETS.OVERVIEW]);
         break;
       case 'states':
         pushDevice(data.device);
+        logSignals([data.device]);
         if (coverOf(data.device)) {
           refreshWidgets([WIDGETS.COVER, WIDGETS.OVERVIEW]);
         }

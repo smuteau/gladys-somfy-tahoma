@@ -826,3 +826,27 @@ test('cover widget: discreet line, and the extra button chosen in the settings',
     await stop();
   }
 });
+
+test('radio signal in the logs: every io device once, then the changes of strength', async () => {
+  const { app, server, logs, stop } = await setup();
+  try {
+    await settle(app);
+    const summaries = logs.filter((line) => line.includes('radio signal of the io devices'));
+    assert.equal(summaries.length, 1);
+    assert.match(
+      summaries[0],
+      /^TaHoma: radio signal of the io devices, weakest first: Capteur soleil 44 % \(medium\), Velux bureau 58 % \(medium\), Prise piscine 70 % \(medium\), Porte de garage 80 % \(medium\), Velux salon 82 % \(strong\), /,
+    );
+    const changes = () => logs.filter((line) => line.startsWith('TaHoma: radio signal of Volet'));
+    server.push(stateEvent(LIVING, [{ name: 'core:RSSILevelState', type: 2, value: 30 }]));
+    await until(() => changes().length === 1);
+    assert.equal(changes()[0], 'TaHoma: radio signal of Volet séjour: strong -> weak (30 %)');
+    // A few percent within the same strength: nothing.
+    server.push(stateEvent(LIVING, [{ name: 'core:RSSILevelState', type: 2, value: 34 }]));
+    server.push(stateEvent(LIVING, [{ name: 'core:RSSILevelState', type: 2, value: 90 }]));
+    await until(() => changes().length === 2);
+    assert.equal(changes()[1], 'TaHoma: radio signal of Volet séjour: weak -> strong (90 %)');
+  } finally {
+    await stop();
+  }
+});
